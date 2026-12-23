@@ -10,7 +10,7 @@ export function AccountPanel() {
     <div className="mt-3 short:mt-2">
       {user ? (
         <div className="flex items-center justify-between gap-3 text-lg leading-tight short:text-base">
-          <p className="min-w-0 truncate"><b>{user.name}</b> <span className="text-paper/80">{STATUS[status]}</span></p>
+          <p className="flex min-w-0 gap-2"><b className="min-w-0 truncate">{user.name}</b><span className="shrink-0 text-paper/80">{STATUS[status]}</span></p>
           <button type="button" onClick={signOut} className="min-h-11 shrink-0 cursor-pointer rounded px-3 font-bold hover:bg-paper hover:text-ink">Sign out</button>
         </div>
       ) : (

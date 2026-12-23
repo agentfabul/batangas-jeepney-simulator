@@ -39,16 +39,16 @@ const Group = ({ title, children }: { title: string; children: ReactNode }) => (
 )
 
 function NameField({ saved, original, onSave }: { saved: string; original: string; onSave: (name: string) => void }) {
-  const [text, setText] = useState(saved)
+  const [text, setText] = useState<string>()
   useEffect(() => {
-    if (text.trim() === saved) return
+    if (text === undefined || text.trim() === saved) return
     const wait = setTimeout(() => onSave(text), 450)
     return () => clearTimeout(wait)
   }, [text, saved, onSave])
   return (
     <label className="block">
       <span className="mb-1.5 block text-xl font-bold">Name on the front</span>
-      <input value={text} placeholder={original} maxLength={NAME_LENGTH} autoComplete="off" spellCheck={false} onChange={(e) => setText(cleanName(e.target.value))} onBlur={() => onSave(text)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
+      <input value={text ?? saved} placeholder={original} maxLength={NAME_LENGTH} autoComplete="off" spellCheck={false} onChange={(e) => setText(cleanName(e.target.value))} onBlur={() => { if (text !== undefined) onSave(text); setText(undefined) }} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
         className="w-full select-text rounded border-2 border-paper/40 bg-ink px-3 py-2 text-xl font-bold placeholder:text-paper/55" />
     </label>
   )

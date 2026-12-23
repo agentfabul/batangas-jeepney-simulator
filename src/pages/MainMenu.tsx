@@ -1,11 +1,13 @@
 import { AccountPanel } from '../components/AccountPanel.tsx'
 import { levelAt, LEVELS } from '../game/career/rules.ts'
+import { useAccount } from '../stores/account.ts'
 import { useCareer } from '../stores/career.ts'
 import { useGame } from '../stores/game.ts'
 
 export function MainMenu() {
   const { start, show } = useGame()
   const { hired, name, xp } = useCareer()
+  const asking = useAccount((s) => !!s.choice)
   const items: [string, () => void, string?][] = [
     ['Start Game', () => start('route')],
     ['Career Mode', () => show('career'), hired ? `${name}, ${LEVELS[levelAt(xp)].name}` : name && 'Continue application'],
@@ -17,7 +19,7 @@ export function MainMenu() {
     ['Exit Game', () => { window.close(); show('exit') }],
   ]
   return (
-    <div className="absolute bottom-0 left-0 flex max-h-[74%] w-full overflow-y-auto bg-ink/85 px-6 pb-10 pt-4 landscape:top-0 landscape:max-h-none landscape:max-w-md short:landscape:max-w-[50%] short:landscape:px-4 landscape:px-8 landscape:py-4">
+    <div inert={asking} className="absolute bottom-0 left-0 flex max-h-[74%] w-full overflow-y-auto bg-ink/85 px-6 pb-10 pt-4 landscape:top-0 landscape:max-h-none landscape:max-w-md short:landscape:max-w-[50%] short:landscape:px-4 landscape:px-8 landscape:py-4">
       <div className="m-auto w-full">
       <h1 className="font-sign leading-none short:flex short:flex-wrap short:items-baseline short:gap-x-2">
         <span className="block text-4xl text-sun landscape:text-5xl short:text-2xl">Batangas</span>

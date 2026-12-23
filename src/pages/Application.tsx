@@ -19,7 +19,7 @@ function Profile() {
       <label className="block text-xl font-bold">
         Driver nickname
         <input value={typed} maxLength={NAME_LENGTH} onChange={(e) => setTyped(e.target.value)} autoComplete="off" className="mt-1 block w-full max-w-sm select-text rounded border-2 border-paper/60 bg-ink px-4 py-2 text-xl font-medium" />
-        <span className="mt-1 block text-base font-medium text-paper/80">Use a made-up name. It is saved only in this browser.</span>
+        <span className="mt-1 block text-base font-medium text-paper/80">Use a made-up name. It is saved in this browser, and in your account if you sign in.</span>
       </label>
       <fieldset>
         <legend className="mb-2 text-xl font-bold">Home terminal</legend>

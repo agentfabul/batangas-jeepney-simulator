@@ -1,11 +1,12 @@
 import { create } from 'zustand'
-import { clean, decide, fetchSave, type Mark, type Save, type Stored, storeSave } from '../services/cloud.ts'
+import { clean, decide, fetchSave, type Mark, same, type Save, type Stored, storeSave } from '../services/cloud.ts'
 import { supabase } from '../services/supabase.ts'
 import { blankCareer, useCareer } from './career.ts'
 import { blankWallet, useWallet } from './wallet.ts'
 
 const MARK = 'jeepney-account'
 const SEND_AFTER = 2500
+const RETRY_AFTER = 30_000
 
 interface Account {
   user?: { id: string; name: string }
@@ -20,15 +21,23 @@ interface Account {
 const readMark = (): Mark | undefined => JSON.parse(localStorage.getItem(MARK) ?? 'null') ?? undefined
 const writeMark = (mark?: Mark) => (mark ? localStorage.setItem(MARK, JSON.stringify(mark)) : localStorage.removeItem(MARK))
 
+const blank = (): Save => ({ career: blankCareer(), wallet: blankWallet() })
 export const progressHere = (): Save => clean({ career: useCareer.getState(), wallet: useWallet.getState() })
 
-let applying = false, edits = 0, timer: ReturnType<typeof setTimeout> | undefined, sending: Promise<void> | undefined
+let applying = false, timer: ReturnType<typeof setTimeout> | undefined
+const otherTabs = new BroadcastChannel(MARK)
 
-function apply({ career, wallet }: Save) {
+function put({ career, wallet }: Save) {
   applying = true
   useCareer.setState(career)
   useWallet.setState(wallet)
   applying = false
+}
+
+function apply(save: Save) {
+  if (same(save, progressHere())) return
+  put(save)
+  otherTabs.postMessage(save)
 }
 
 const hydrated = ({ persist }: typeof useCareer | typeof useWallet) => new Promise<void>((done) => {
@@ -36,107 +45,97 @@ const hydrated = ({ persist }: typeof useCareer | typeof useWallet) => new Promi
   persist.onFinishHydration(() => done())
 })
 
-export const useAccount = create<Account>()((set) => ({
+export const useAccount = create<Account>()((set, get) => ({
   status: 'idle',
   problem: '',
   async signIn() {
     set({ problem: '' })
-    const { error } = await supabase!.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin } })
+    const { error } = await supabase!.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin, queryParams: { prompt: 'select_account' } } })
     if (error) set({ problem: 'Google sign-in did not open. Try again.' })
   },
   async signOut() {
     set({ problem: '' })
-    if (readMark()?.dirty) await send()
-    if (readMark()?.dirty) return set({ problem: 'Your latest progress is not saved yet. Connect to the internet, then sign out.' })
+    if (readMark()?.dirty) await sync()
+    const mark = readMark(), mine = mark?.user === get().user?.id
+    if (mine && mark?.dirty) return set({ problem: 'Your latest progress is not saved yet. Connect to the internet, then sign out.' })
     set({ user: undefined, status: 'idle', choice: undefined })
-    writeMark()
-    apply({ career: blankCareer(), wallet: blankWallet() })
+    if (mine) {
+      writeMark()
+      apply(blank())
+    }
     await supabase!.auth.signOut({ scope: 'local' })
   },
   choose(keep) {
-    const { user, choice } = useAccount.getState()
+    const { user, choice } = get()
     if (!user || !choice) return
-    set({ choice: undefined, status: 'saved' })
+    if (keep === 'account') apply(choice.data)
     writeMark({ user: user.id, version: choice.version, dirty: keep === 'here' })
-    if (keep === 'here') void send()
-    else apply(choice.data)
+    set({ choice: undefined, status: 'saving' })
+    later(0)
   },
 }))
 
-async function open(user: { id: string; name: string }) {
-  useAccount.setState({ user, status: 'saving', problem: '' })
+const sync = () => navigator.locks.request(MARK, async () => {
+  const { user, choice } = useAccount.getState()
+  if (!user || choice) return
   try {
     await Promise.all([hydrated(useCareer), hydrated(useWallet)])
     const there = await fetchSave()
     if (useAccount.getState().user?.id !== user.id) return
-    const next = decide(progressHere(), there, readMark(), user.id)
-    if (next === 'ask') return useAccount.setState({ choice: there, status: 'idle' })
-    if (next === 'fresh') apply({ career: blankCareer(), wallet: blankWallet() })
-    if (next === 'take') apply(there!.data)
-    writeMark({ user: user.id, version: there?.version ?? 0, dirty: next === 'send' || next === 'fresh' })
-    if (next === 'send' || next === 'fresh') await send()
-    else useAccount.setState({ status: 'saved' })
+    const sent = progressHere(), next = decide(sent, there, readMark(), user.id)
+    const { data, version } = there ?? { data: blank(), version: 0 }
+    if (next === 'ask') return useAccount.setState({ choice: { data, version }, status: 'idle' })
+    if (next === 'take') {
+      apply(data)
+      writeMark({ user: user.id, version, dirty: false })
+    } else {
+      useAccount.setState({ status: 'saving' })
+      writeMark({ user: user.id, version, dirty: true, sent })
+      const stored = await storeSave(user.id, sent, version)
+      const dirty = stored === undefined || !same(sent, progressHere())
+      writeMark({ user: user.id, version: stored ?? version, dirty })
+      if (dirty) return later()
+    }
+    useAccount.setState({ status: 'saved', problem: '' })
   } catch {
     useAccount.setState({ status: 'offline' })
+    later(RETRY_AFTER)
   }
-}
+})
 
-function send() {
+function later(wait = SEND_AFTER) {
   clearTimeout(timer)
-  return (sending ??= push().finally(() => { sending = undefined }))
-}
-
-async function push() {
-  const { user, choice } = useAccount.getState(), mark = readMark()
-  if (!user || choice || mark?.user !== user.id || !mark.dirty) return
-  const before = edits
-  useAccount.setState({ status: 'saving' })
-  try {
-    const version = await storeSave(user.id, progressHere(), mark.version)
-    if (version === undefined) return void setTimeout(() => open(user))
-    const more = edits !== before
-    writeMark({ user: user.id, version, dirty: more })
-    if (more) later()
-    else useAccount.setState({ status: 'saved' })
-  } catch {
-    useAccount.setState({ status: 'offline' })
-  }
-}
-
-const later = () => {
-  clearTimeout(timer)
-  timer = setTimeout(() => void send(), SEND_AFTER)
+  timer = setTimeout(() => void sync(), wait)
 }
 
 function changed() {
-  const mark = readMark(), { user } = useAccount.getState()
-  if (applying || !mark) return
-  edits++
-  writeMark({ ...mark, dirty: true })
-  if (mark.user === user?.id) later()
+  if (applying) return
+  otherTabs.postMessage(progressHere())
+  const mark = readMark()
+  if (mark) writeMark({ ...mark, dirty: true })
+  if (useAccount.getState().user) later()
 }
 
 export function startAccount() {
   if (!supabase) return
-  if (new URLSearchParams(location.search).has('error')) {
-    useAccount.setState({ problem: 'Google sign-in was not finished. Try again.' })
-    history.replaceState(null, '', location.pathname)
-  }
   void Promise.all([hydrated(useCareer), hydrated(useWallet)]).then(() => {
     useCareer.subscribe(changed)
     useWallet.subscribe(changed)
+    otherTabs.onmessage = ({ data }) => put(clean(data))
+  })
+  void supabase.auth.initialize().then(({ error }) => {
+    if (!error) return
+    useAccount.setState({ problem: 'Google sign-in was not finished. Try again.' })
+    history.replaceState(null, '', location.pathname)
   })
   supabase.auth.onAuthStateChange((_, session) => {
-    const now = useAccount.getState().user, next = session?.user
-    if (next?.id === now?.id) return
+    const next = session?.user
     if (!next) return useAccount.setState({ user: undefined, status: 'idle', choice: undefined })
-    const { full_name, name } = next.user_metadata
-    const user = { id: next.id, name: String(full_name ?? name ?? next.email ?? 'Player') }
-    useAccount.setState({ user })
-    setTimeout(() => void open(user))
+    if (next.id !== useAccount.getState().user?.id) {
+      const { full_name, name } = next.user_metadata
+      useAccount.setState({ user: { id: next.id, name: String(full_name ?? name ?? next.email ?? 'Player') }, status: 'saving', problem: '', choice: undefined })
+    }
+    later(0)
   })
-  addEventListener('online', () => {
-    const { user, status } = useAccount.getState()
-    if (user && status === 'offline') void open(user)
-  })
+  addEventListener('online', () => later(0))
 }
