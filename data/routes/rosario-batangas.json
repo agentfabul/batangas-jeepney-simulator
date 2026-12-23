@@ -1,0 +1,14 @@
+{
+  "id": "rosario-batangas",
+  "roadRefs": ["435", "434", "4"],
+  "code": "BN",
+  "note": "OpenStreetMap has no jeepney relation for this route. Its wiki lists Batangas-Rosario among the red Batangas-North routes, and Wikivoyage says those routes run to Ibaan and Rosario on the highways. The path here follows national roads 435, 4 and 434 through Ibaan. Stops are mapped bus stops and barangay centers beside that path. The streets used inside Rosario, Ibaan and Batangas City are not confirmed. Edit the stop lists (OSM node ids) to correct the path.",
+  "directions": [
+    { "id": "A", "from": "Rosario (Poblacion)", "to": "Batangas City (Grand Terminal)",
+      "stops": [9052024153, 7436733644, 1689937108, 4195185441, 4195185451, 4198192169, 4198181477, 7885902404, 4677830493, 4195046376, 4195046375, 4195046379, 6575969986, 6575970288, 6575970988, 4658775190, 7423900351],
+      "extraWays": [795912224, 548278925, 757750881, 838385959, 729799538] },
+    { "id": "B", "from": "Batangas City (Grand Terminal)", "to": "Rosario (Poblacion)",
+      "stops": [7423900351, 13232636769, 6575970988, 6575970288, 6575969986, 4195046379, 4195046375, 4195046376, 4677830493, 7885902404, 4198181477, 4198192169, 4195185451, 4195185441, 1689937108, 7436733644, 9052024153],
+      "extraWays": [794679006, 548278927, 776673221, 759537506, 729799539, 548278930, 1365599017] }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "alangilan-bayan",
+  "osmRelation": 5391188,
+  "code": "BP-01",
+  "note": "Path and stop names come from OpenStreetMap relation 5391188. They have not been checked against an official franchise document. Edit the stop lists (OSM node ids) to correct the path.",
+  "directions": [
+    { "id": "A", "from": "Alangilan (Grand Terminal)", "to": "Bayan (New Market)",
+      "stops": [7076721614, 4425941589, 4425941392, 4658775489, 5310693921, 774613055, 4425941397, 4425941690, 6575970486, 3922053580] },
+    { "id": "B", "from": "Bayan (New Market)", "to": "Alangilan (Grand Terminal)",
+      "stops": [3922053580, 3922053583, 3922053579, 7410467755, 5301974430, 5313733722, 7413314097, 5301974330, 7423900351] }
+  ]
+}

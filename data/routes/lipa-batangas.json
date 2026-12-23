@@ -1,0 +1,12 @@
+{
+  "id": "lipa-batangas",
+  "osmRelation": 6990972,
+  "code": "BN-02",
+  "note": "Paths come from OpenStreetMap relations 6990972 (to Batangas City) and 10459010 (to Lipa). Most stops are mapped bus stops near the path, because the relations leave long gaps between theirs. None of it has been checked against an official franchise document. As mapped, the trip to Batangas City goes through Bayan before it ends at the Grand Terminal. Edit the stop lists (OSM node ids) to correct the path.",
+  "directions": [
+    { "id": "A", "from": "Lipa (Robinsons)", "to": "Batangas City (Grand Terminal)",
+      "stops": [7435563407, 7215282271, 7215282245, 7215282235, 7215330102, 7215330185, 7215330189, 7215330198, 4433896089, 4425941390, 4433878491, 4433896489, 4433895991, 4433896490, 4433896690, 4433896090, 4433895993, 13232636769, 4425941392, 5310693921, 4425941397, 6575970685, 4425941398, 5301974336, 7579285292, 7423900351] },
+    { "id": "B", "from": "Batangas City (Grand Terminal)", "to": "Lipa (Robinsons)", "osmRelation": 10459010,
+      "stops": [7423900351, 13232636770, 636868543, 7076450902, 7076450900, 7076450899, 4433878492, 7076450897, 4433895991, 4433896489, 8826540299, 4182840743, 7215282226, 7215330190, 7215330180, 7215330101, 4433895890, 7215330086, 7215282245, 13232594326, 4425924791] }
+  ]
+}

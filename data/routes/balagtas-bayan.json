@@ -1,0 +1,13 @@
+{
+  "id": "balagtas-bayan",
+  "osmRelation": 5267469,
+  "code": "BP-05",
+  "note": "Path and stop names come from OpenStreetMap relation 5267469. They have not been checked against an official franchise document. The relation ends at the New Market; the name North Bayan comes from the project brief and is not in OpenStreetMap. The relation is missing the westbound exit of the rotonda (way 1352054106), so it is added here. Edit the stop lists (OSM node ids) to correct the path.",
+  "directions": [
+    { "id": "A", "from": "Balagtas (Rotonda)", "to": "North Bayan (New Market)",
+      "stops": [4658775190, 4425941589, 4425941392, 4658775489, 5310693921, 774613055, 5301974532, 5301974523, 7410467765, 6575969988, 7410467760, 3922053604, 3922053580] },
+    { "id": "B", "from": "North Bayan (New Market)", "to": "Balagtas (Rotonda)",
+      "stops": [3922053580, 3536420148, 3922053592, 3922053583, 3922053605, 6575970287, 5301982826, 5301974532, 5301974431, 5301974430, 7076721587, 5313733722, 7413314097, 5301982831, 5301974330, 4658775190],
+      "extraWays": [1352054106] }
+  ]
+}

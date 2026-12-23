@@ -1,0 +1,10 @@
+{
+  "source": "National traditional jeepney fare in effect since 2026-09-28, from news reports. No Batangas City fare matrix was found. Check with LTFRB Region IV-A.",
+  "minimum": 14,
+  "minimumKm": 4,
+  "perKm": 2,
+  "discount": 0.2,
+  "discounted": ["student", "senior"],
+  "roundTo": 0.25,
+  "game": { "fuelPricePerLitre": 60, "kmPerLitre": 6, "maintenancePerKm": 1.5 }
+}
