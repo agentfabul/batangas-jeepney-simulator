@@ -16,13 +16,15 @@ interface Wallet {
   reset: () => void
 }
 
+export const blankWallet = () => ({ balance: 0, trips: 0, day: today(), earnedToday: 0, engine: 0 })
+
 export const useWallet = create<Wallet>()(
   persist((set) => ({
-    balance: 0, trips: 0, day: today(), earnedToday: 0, engine: 0,
+    ...blankWallet(),
     buyEngine: () => set((s) => buyNext(s) ?? s),
     add: (amount) => set((s) => ({
       balance: s.balance + amount, trips: s.trips + 1, day: today(), earnedToday: (s.day === today() ? s.earnedToday : 0) + amount,
     })),
-    reset: () => set({ balance: 0, trips: 0, earnedToday: 0, engine: 0 }),
+    reset: () => set(blankWallet()),
   }), { name: 'wallet', storage: createJSONStorage(() => saves) }),
 )

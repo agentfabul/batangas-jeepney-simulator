@@ -22,18 +22,18 @@ interface Career extends Progress {
   reset: () => void
 }
 
-const blank = () => ({ ...newProgress(), name: '', terminal: 'A' as const, permit: '', step: 'profile' as const, hired: false, custom: {} })
+export const blankCareer = (): Omit<Career, 'update' | 'finishTrip' | 'reset'> => ({ ...newProgress(), name: '', terminal: 'A', permit: '', step: 'profile', hired: false, custom: {} })
 
 export const useCareer = create<Career>()(
   persist((set, get) => ({
-    ...blank(),
+    ...blankCareer(),
     update: (change) => set(change),
     finishTrip(trip) {
       const { progress, outcome } = applyTrip(get(), trip)
       set(progress)
       return outcome
     },
-    reset: () => set(blank()),
+    reset: () => set(blankCareer()),
   }), {
     name: 'career', storage: createJSONStorage(() => saves), version: 1,
     migrate: (saved) => {

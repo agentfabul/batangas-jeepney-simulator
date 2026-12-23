@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { ChooseProgress } from './components/ChooseProgress.tsx'
 import { Credit } from './components/Credit.tsx'
 import { Hud } from './components/hud/Hud.tsx'
 import { RotatePhone } from './components/RotatePhone.tsx'
@@ -39,6 +40,7 @@ export function App() {
       {screen === 'paused' && <Paused />}
       {screen === 'arrived' && <Arrived />}
       {screen !== 'driving' && screen !== 'paused' && screen !== 'arrived' && screen !== 'garage' && <Credit />}
+      {screen === 'menu' && <ChooseProgress />}
       <RotatePhone />
     </main>
   )

@@ -1,3 +1,4 @@
+import { AccountPanel } from '../components/AccountPanel.tsx'
 import { levelAt, LEVELS } from '../game/career/rules.ts'
 import { useCareer } from '../stores/career.ts'
 import { useGame } from '../stores/game.ts'
@@ -40,6 +41,7 @@ export function MainMenu() {
           ))}
         </ul>
       </nav>
+      <AccountPanel />
       </div>
     </div>
   )

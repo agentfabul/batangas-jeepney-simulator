@@ -3,5 +3,6 @@ dist
 data/osm-raw
 .vercel
 .env*
+!.env.example
 .claude/settings.local.json
 *.log
